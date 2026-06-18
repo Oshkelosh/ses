@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field with context %}
+
+{% block title %}Amazon SES Settings{% endblock %}
+
+{% block content %}
+<h1>Amazon SES</h1>
+
+<div class="card">
+    <h2>Configuration</h2>
+    {% if config %}
+    <div class="alert alert--info" style="margin-bottom:1em;">
+        <strong>Status:</strong> {% if addon and addon.is_enabled %}Enabled{% else %}Disabled{% endif %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/admin/notifications/ses/save" class="form">
+        {{ csrf_field() }}
+        <div class="form-group">
+            <label for="access_key">AWS Access Key ID</label>
+            <input type="text" id="access_key" name="access_key"
+                   value="{{ config.get('access_key', '') }}" />
+        </div>
+        <div class="form-group">
+            <label for="secret_key">AWS Secret Access Key</label>
+            <input type="password" id="secret_key" name="secret_key"
+                   value="{{ config.get('secret_key', '') }}" />
+        </div>
+        <div class="form-group">
+            <label for="region">AWS Region</label>
+            <input type="text" id="region" name="region"
+                   value="{{ config.get('region', 'us-east-1') }}"
+                   placeholder="us-east-1" />
+        </div>
+        <div class="form-group">
+            <label for="from_address">From Address</label>
+            <input type="email" id="from_address" name="from_address"
+                   value="{{ config.get('from_address', '') }}" />
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="is_enabled" {% if addon and addon.is_enabled %}checked{% endif %} />
+                Only one provider per channel can be enabled at a time.
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Save Configuration</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
