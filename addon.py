@@ -13,7 +13,6 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field, SecretStr
 
 from app.addons.notifications.base import NotificationAddon
-from app.addons.notifications.helpers import post_json_webhook
 from app.addons.log import info, warning
 from app.addons.config_serialization import dump_addon_config
 
@@ -209,12 +208,6 @@ class SesAddon(NotificationAddon):
         data: Dict[str, Any] | None = None,
     ) -> Dict[str, Any]:
         return self.channel_not_supported("push", to)
-
-    async def send_webhook(self, url: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-        result = await post_json_webhook(url, payload)
-        if not result.get("success"):
-            warning("SES", "send_webhook to={} error: {}", url, result.get("error"))
-        return result
 
     def get_routers(self) -> List[APIRouter]:
         return []
